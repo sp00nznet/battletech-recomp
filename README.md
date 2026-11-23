@@ -9,20 +9,31 @@ everything derived from it goes into the gitignored `game/` and `work/`.
 
 ## Status
 
-Work in progress.
+Work in progress, playable through skirmish combat.
 
-- Lift: 721,034 / 721,123 methods (15,780 icalls, 2,495 / 2,548 pinvokes).
-- Boots through settings load and the main menu to the skirmish screen, and
-  Play loads the map to the combat loading screen ("Prepping for combat"), where
-  it currently waits (netrecomp f48c7e9). Fixed on the way: reflection's
-  `Enumerable.ToList<T>` returned `List<object>` ("List`1 cannot be converted to
-  List`1" in UserSettings), and large struct returns smashed `nr_invoke`'s frame.
+- Lift: 721,051 / 721,140 methods (15,780 icalls, 2,495 / 2,548 pinvokes).
+- Boots, loads settings, main menu, skirmish setup, loads the map, and plays
+  combat: the test autopilot (`mod/BattleTechAutopilot.cs`, `BT_AUTO=skirmish`)
+  ends each player 'Mech's activation the way the HUD's "Done" button does, the
+  enemy AI moves and acts, and rounds advance (8+ rounds in a 20-minute run).
+- netrecomp fixes on branch `battletech` that got it here (each with a
+  conformance test): reflection's `MakeGenericMethod` on a shared instance now
+  returns the requested `List<T>` (the "List`1 cannot be converted to List`1"
+  settings error); large struct returns no longer smash `nr_invoke`'s frame;
+  one exception object per hardware fault (a stale, collected one was being
+  reused); array types have reflection constructors; named cultures get time
+  patterns; `Type.MakeByRefType`.
+- Runs only through `tools/run.sh`: hidden desktop, muted, offline, no Steam,
+  `-force-d3d11`, a fresh isolated profile each run; the real cloud-synced
+  profile and the PlayerPrefs registry key are never touched.
 
-![Skirmish](docs/img/skirmish.png)
-![Prepping for combat](docs/img/prepping-for-combat.png)
+Screens are in-game captures (`NR_SHOT`):
 
-- Runs only through `tools/run.sh` (hidden desktop, muted, isolated data folder;
-  the real cloud-synced profile is never touched).
+![Skirmish setup](docs/img/skirmish.png)
+![Briefing](docs/img/begin-mission.png)
+![Round 1, player's turn](docs/img/combat-round1.png)
+![Round 7, enemy turn](docs/img/combat-round7.png)
+![Enemy Panther](docs/img/combat-panther.png)
 
 ## Tools
 

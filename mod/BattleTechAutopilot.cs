@@ -2,6 +2,7 @@
 // input, which scripted input can't drive, so unattended runs press the game's own named
 // menu buttons instead (MainMenu.ReceiveButtonPress, the same path SetAutoLaunchSkirmish uses).
 //   BT_AUTO=skirmish   main menu -> Skirmish (single player) -> Play with the default lances
+//                      -> combat: each player unit ends its activation ("Done"), rounds advance
 using System;
 using System.Collections;
 using UnityEngine;
@@ -63,9 +64,6 @@ namespace BattleTechAot
             yield return new WaitForSeconds(3f);
             Debug.Log("BT_AUTO: skirmish -> Play");
             played = true;
-            // the game's own AI plays the player's lance (its debug switch, read by
-            // EncounterLayerData.CreatePlayerOneTeam), so a run plays real turns unattended
-            DebugBridge.EnableAIForPlayer(0, true);
             s.ReceiveButtonPress("Play");
         }
 
@@ -81,9 +79,39 @@ namespace BattleTechAot
             Debug.Log("BT_AUTO: briefing -> Begin Mission " + b.HandleEnterKeypress());
         }
 
+        // On the player's turn, each unit ends its activation the way the HUD's "Done
+        // with 'Mech" button does it (SelectionState.ProcessDoneWithMechButton): a
+        // ReserveActorInvocation(DONE) on the combat MessageCenter. Unit after unit, the
+        // first turn is played. Driven by a coroutine on the UnityGameInstance.
+        static bool driving;
+        static IEnumerator PlayTurns()
+        {
+            while (true)
+            {
+                yield return new WaitForSeconds(4f);
+                var c = UnityGameInstance.BattleTechGame.Combat;
+                if (c == null || c.TurnDirector == null || !c.TurnDirector.GameHasBegun) continue;
+                var team = c.LocalPlayerTeam;
+                if (team == null || c.TurnDirector.ActiveTurnActor != team) continue;
+                AbstractActor pick = null;
+                foreach (var u in team.units) if (!u.IsDead && u.IsAvailableThisPhase && !u.HasActivatedThisRound) { pick = u; break; }
+                if (pick == null) continue;
+                Debug.Log("BT_AUTO: done with " + pick.DisplayName + " (round " + c.TurnDirector.CurrentRound + ", phase " + c.TurnDirector.CurrentPhase + ")");
+                c.MessageCenter.PublishMessage(new ReserveActorInvocation(pick, ReserveActorAction.DONE, c.TurnDirector.CurrentRound));
+            }
+        }
+
         // Combat progress: each round, and each unit as it finishes its activation.
         [Postfix("BattleTech.TurnDirector::BeginNewRound")]
-        public static void RoundBegun(TurnDirector self, int round) { Debug.Log("BT_AUTO: round " + round + " begins"); }
+        public static void RoundBegun(TurnDirector self, int round)
+        {
+            Debug.Log("BT_AUTO: round " + round + " begins");
+            if (played && !driving)
+            {
+                var ugi = (UnityGameInstance)UnityEngine.Object.FindObjectOfType(typeof(UnityGameInstance));
+                if (ugi != null) { driving = true; ugi.StartCoroutine(PlayTurns()); }
+            }
+        }
         [Postfix("BattleTech.AbstractActor::OnActivationEnd")]
         public static void ActivationEnd(AbstractActor self, string sourceID, int stackItemID)
         {
