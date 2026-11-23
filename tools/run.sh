@@ -12,6 +12,9 @@ R=G:/recomp/pc/battletech-recomp; n=$1; secs=$2
 export NR_INPUT="${NR_INPUT:-}" NR_MUTE=1 NR_NO_STEAM=1 NR_OFFLINE=1 NR_LOG="$R/work/$n.nr.log" NR_SHOT="${3:-}" NR_SHOT_DIR="$R/work/$n"
 export NR_DATA_DIR="$R/work/userdata"
 unset SteamAppId SteamGameId
+# each run starts from a fresh profile (a settings file a buggy earlier run wrote
+# must not decide the next one); NR_KEEP_DATA=1 keeps it
+[ -n "${NR_KEEP_DATA:-}" ] || rm -rf "$NR_DATA_DIR"
 rm -rf "$R/work/$n" "$R/work/$n".*; mkdir -p "$R/work/$n" "$NR_DATA_DIR"
 K='HKCU\Software\Harebrained Schemes\BATTLETECH'
 had=0; MSYS_NO_PATHCONV=1 reg export "$K" "$R/work/prefs-before.reg" /y >/dev/null 2>&1 && had=1

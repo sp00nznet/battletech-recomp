@@ -62,12 +62,54 @@ namespace BattleTechAot
             }
             yield return new WaitForSeconds(3f);
             Debug.Log("BT_AUTO: skirmish -> Play");
+            played = true;
+            // the game's own AI plays the player's lance (its debug switch, read by
+            // EncounterLayerData.CreatePlayerOneTeam), so a run plays real turns unattended
+            DebugBridge.EnableAIForPlayer(0, true);
             s.ReceiveButtonPress("Play");
         }
 
+        // The combat briefing ends on its "Begin Mission" button: press it once it is live.
+        [Postfix("BattleTech.UI.Briefing::SetStartButtonActive")]
+        public static void BriefingReady(Briefing self, bool active)
+        {
+            if (played && active) self.StartCoroutine(Begin(self));
+        }
+        static IEnumerator Begin(Briefing b)
+        {
+            yield return new WaitForSeconds(3f);
+            Debug.Log("BT_AUTO: briefing -> Begin Mission " + b.HandleEnterKeypress());
+        }
+
+        // Combat progress: each round, and each unit as it finishes its activation.
+        [Postfix("BattleTech.TurnDirector::BeginNewRound")]
+        public static void RoundBegun(TurnDirector self, int round) { Debug.Log("BT_AUTO: round " + round + " begins"); }
+        [Postfix("BattleTech.AbstractActor::OnActivationEnd")]
+        public static void ActivationEnd(AbstractActor self, string sourceID, int stackItemID)
+        {
+            Debug.Log("BT_AUTO: activation done: " + self.DisplayName + " (team " + (self.team != null ? self.team.DisplayName : "?") + ") round " + self.Combat.TurnDirector.CurrentRound);
+        }
+
         static int ugiN, giN;
+        static bool played;
+        static float lastTick; static int lastN;
         [Postfix("BattleTech.UnityGameInstance::Update")]
-        public static void UgiUpdate(UnityGameInstance self) { if (Mode == "trace" && ugiN++ % 600 == 0) Debug.Log("BT_AUTO: UnityGameInstance.Update ran " + ugiN); }
+        public static void UgiUpdate(UnityGameInstance self)
+        {
+            ugiN++;
+            if (Mode == "trace" && ugiN % 600 == 0) Debug.Log("BT_AUTO: UnityGameInstance.Update ran " + ugiN);
+            // after Play: what the load is waiting for, every ~20 s
+            if (played && Time.realtimeSinceStartup - lastTick > 20f)
+            {
+                float now = Time.realtimeSinceStartup;
+                Debug.Log("BT_AUTO: fps " + ((ugiN - lastN) / (now - lastTick)).ToString("F1"));
+                lastTick = now; lastN = ugiN;
+                var c = UnityGameInstance.BattleTechGame.Combat;
+                var td = c != null ? c.TurnDirector : null;
+                Debug.Log("BT_AUTO: tick " + ugiN + " combat=" + (c != null) + (td != null ? " begun=" + td.GameHasBegun + " round=" + td.CurrentRound + " phase=" + td.CurrentPhase + " active=" + td.ActiveTurnActor : ""));
+                DumpLoads();
+            }
+        }
         [Postfix("BattleTech.GameInstance::Update")]
         public static void GiUpdate(GameInstance self, float dt) { if (Mode == "trace" && giN++ % 600 == 0) Debug.Log("BT_AUTO: GameInstance.Update completed " + giN); }
 
@@ -80,12 +122,12 @@ namespace BattleTechAot
             if (dm.activeLoadBatches.Count > 0 && dm.activeLoadBatches.Count < 1000) { } 
             foreach (var lr in dm.activeLoadBatches)
             {
-                if (lr.processingRequests.Count + lr.pendingRequests.Count >= 50) Debug.Log("BT_AUTO:  batch state=" + lr.CurrentState + " pending=" + lr.pendingRequests.Count + " linked=" + lr.linkedPendingRequests.Count + " processing=" + lr.processingRequests.Count + " done=" + lr.completedRequests.Count + " failed=" + lr.failedRequests.Count);
+                if (lr.processingRequests.Count + lr.pendingRequests.Count >= (played ? 1 : 50)) Debug.Log("BT_AUTO:  batch state=" + lr.CurrentState + " pending=" + lr.pendingRequests.Count + " linked=" + lr.linkedPendingRequests.Count + " processing=" + lr.processingRequests.Count + " done=" + lr.completedRequests.Count + " failed=" + lr.failedRequests.Count);
                 int n = 0;
                 foreach (var f in lr.failedRequests) { string k = f.Type + " " + f.Id; if (failedSeen.Add(k)) Debug.Log("BT_AUTO:   FAILED " + k + " path=" + f.FilePath + " bundle=" + f.AssetBundleName); }
-                if (lr.processingRequests.Count + lr.pendingRequests.Count < 50) continue;
+                if (lr.processingRequests.Count + lr.pendingRequests.Count < (played ? 1 : 50)) continue;
                 var states = new System.Collections.Generic.Dictionary<string, int>();
-                foreach (var t in lr.processingRequests) { string k = t.completed ? "completed" : t.backingRequest == null ? "nobacking" : t.backingRequest.State.ToString(); int c; states.TryGetValue(k, out c); states[k] = c + 1; }
+                foreach (var t in lr.processingRequests) { string k = (t.completed ? "completed" : t.backingRequest == null ? "nobacking" : t.backingRequest.State.ToString()) + " " + t.resourceManifestEntry.Type; int c; states.TryGetValue(k, out c); states[k] = c + 1; }
                 foreach (var kv in states) Debug.Log("BT_AUTO:   " + kv.Key + ": " + kv.Value);
                 foreach (var t in lr.processingRequests) if (!t.completed && n++ < 8) Debug.Log("BT_AUTO:   waiting " + t.resourceManifestEntry.Type + " " + t.resourceManifestEntry.Id + " backing=" + (t.backingRequest == null ? "-" : t.backingRequest.State.ToString()) + " dep=" + (t.dependencyLoader != null));
                 n = 0;
