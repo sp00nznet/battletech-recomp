@@ -16,7 +16,7 @@ rm -rf "$R/work/$n" "$R/work/$n".*; mkdir -p "$R/work/$n" "$NR_DATA_DIR"
 K='HKCU\Software\Harebrained Schemes\BATTLETECH'
 had=0; MSYS_NO_PATHCONV=1 reg export "$K" "$R/work/prefs-before.reg" /y >/dev/null 2>&1 && had=1
 LL="$LOCALAPPDATA/../LocalLow/Harebrained Schemes/BATTLETECH"; hadll=0; [ -e "$LL" ] && hadll=1
-cd "$R/game/steam" && py -3 "$R/tools/hiddenrun.py" --secs $secs --out "$R/work/$n" -- "$R/game/steam/BattleTech.exe" -logFile "$R/work/$n.player.log" -screen-fullscreen 0 -screen-width 1280 -screen-height 720
+cd "$R/game/steam" && HIDDEN_DESKTOP="bt_recomp_${n}_$$" py -3 "$R/tools/hiddenrun.py" --secs $secs --out "$R/work/$n" -- "$R/game/steam/BattleTech.exe" -force-d3d11 -logFile "$R/work/$n.player.log" -screen-fullscreen 0 -screen-width 1280 -screen-height 720
 # Unity writes PlayerPrefs as it shuts down: wait for the player to be gone before restoring
 for i in $(seq 60); do powershell -c "if (Get-CimInstance Win32_Process | ? { \$_.ExecutablePath -like '*battletech-recomp*BattleTech.exe' }) { exit 1 }" && break; sleep 1; done
 MSYS_NO_PATHCONV=1 reg delete "$K" /f >/dev/null 2>&1

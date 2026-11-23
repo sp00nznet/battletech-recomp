@@ -6,7 +6,7 @@ Nothing appears on the real screens. Each --shot T writes <out>_T.png: every
 visible top-level window of the process, read from its window DC, pasted at its screen position. Stdout/stderr of the
 program go to <out>.log. The process tree is killed at --secs.
 """
-import argparse, ctypes, ctypes.wintypes as W, subprocess, time
+import argparse, os, ctypes, ctypes.wintypes as W, subprocess, time
 from PIL import Image
 
 u32, k32, g32 = ctypes.windll.user32, ctypes.windll.kernel32, ctypes.windll.gdi32
@@ -106,7 +106,7 @@ def main():
     ap.add_argument('cmd', nargs=argparse.REMAINDER)
     a = ap.parse_args()
     cmd = a.cmd[1:] if a.cmd[:1] == ['--'] else a.cmd
-    name = 'pcrecomp_hidden'
+    name = os.environ.get('HIDDEN_DESKTOP', 'pcrecomp_hidden')
     desk = u32.CreateDesktopW(name, None, None, 0, 0x10000000, None)
     if a.preview:
         hwnd = a.preview_hwnd = preview_window(desk, *map(int, a.preview.split('x')))

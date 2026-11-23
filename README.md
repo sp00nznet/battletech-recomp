@@ -12,9 +12,15 @@ everything derived from it goes into the gitignored `game/` and `work/`.
 Work in progress.
 
 - Lift: 721,034 / 721,123 methods (15,780 icalls, 2,495 / 2,548 pinvokes).
-- Boots to the skirmish screen (netrecomp c42ef7e); later runs stop on a loading
-  screen after a `UserSettings` error, "List`1 cannot be converted to List`1": a
-  generic-instance identity gap in the runtime.
+- Boots through settings load and the main menu to the skirmish screen, and
+  Play loads the map to the combat loading screen ("Prepping for combat"), where
+  it currently waits (netrecomp f48c7e9). Fixed on the way: reflection's
+  `Enumerable.ToList<T>` returned `List<object>` ("List`1 cannot be converted to
+  List`1" in UserSettings), and large struct returns smashed `nr_invoke`'s frame.
+
+![Skirmish](docs/img/skirmish.png)
+![Prepping for combat](docs/img/prepping-for-combat.png)
+
 - Runs only through `tools/run.sh` (hidden desktop, muted, isolated data folder;
   the real cloud-synced profile is never touched).
 
