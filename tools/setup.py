@@ -89,6 +89,9 @@ def git_bash():
 
 def check_prereqs():
     say("[1/6] Checking prerequisites")
+    # A tool an earlier run installed is on the machine's PATH, not always on
+    # this process's (a terminal or the installer opened before it).
+    refresh_path()
     if sys.version_info < (3, 10):
         fail("Python 3.10 or newer is needed.")
     r = run(["dotnet", "--list-sdks"]) if shutil.which("dotnet") else None
