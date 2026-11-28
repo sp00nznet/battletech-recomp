@@ -8,7 +8,7 @@
 #  - NR_DATA_DIR: Application.persistentDataPath (saves, settings) -> work/userdata.
 #  - NR_OFFLINE: no sockets/DNS from the process (analytics, AWS, crash upload).
 #  - the PlayerPrefs registry key is exported before and put back after.
-R=G:/recomp/pc/battletech-recomp; n=$1; secs=$2
+R=$(cd "$(dirname "$0")/.." && { pwd -W 2>/dev/null || pwd; }); n=$1; secs=$2
 export NR_INPUT="${NR_INPUT:-}" NR_MUTE=1 NR_NO_STEAM=1 NR_OFFLINE=1 NR_LOG="$R/work/$n.nr.log" NR_SHOT="${3:-}" NR_SHOT_DIR="$R/work/$n"
 export NR_DATA_DIR="$R/work/userdata"
 unset SteamAppId SteamGameId

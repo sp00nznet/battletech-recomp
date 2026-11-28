@@ -1,6 +1,6 @@
 #!/bin/sh
 # rebuild.sh: compile the mod, relift, rebuild mono-2.0-bdwgc.dll, install it into game/steam.
-R=G:/recomp/pc/battletech-recomp; NRD=${NETRECOMP:-G:/recomp/pc/netrecomp-bt}; cd $R/work || exit 1
+R=$(cd "$(dirname "$0")/.." && { pwd -W 2>/dev/null || pwd; }); NRD=${NETRECOMP:-$R/../netrecomp-bt}; cd "$R/work" || exit 1
 M=../game/steam/BattleTech_Data/Managed; NR="dotnet $NRD/tools/netrecomp/bin/Release/net8.0/netrecomp.dll"
 mkdir -p pub; for a in Assembly-CSharp Assembly-CSharp-firstpass Dapper.Unity UnityEngine.CoreModule; do [ -e pub/$a.dll ] || $NR publicize $M/$a.dll pub/$a.dll >/dev/null; done
 "C:/Windows/Microsoft.NET/Framework/v4.0.30319/csc.exe" -nologo -nostdlib -noconfig -nowarn:618 -t:library -out:BattleTechAot.dll \

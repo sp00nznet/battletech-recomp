@@ -1,0 +1,26 @@
+{
+  "title": "BATTLETECH",
+  "repo": "sp00nznet/battletech-recomp",
+  "accent": "#b8862f",
+  "note": {
+    "windows": "Your copy is copied into the build folder first (about 35 GB), so it needs about 45 GB free. The first build takes an hour or more. Python, the .NET 8 SDK, LLVM, Git and the Visual Studio Build Tools are installed if they are missing, and Windows asks for permission. Play with the Steam client running."
+  },
+  "game": {
+    "name": "BATTLETECH (Steam)",
+    "files": [
+      "BattleTech_Data/Managed/Assembly-CSharp.dll"
+    ],
+    "steam": "BATTLETECH"
+  },
+  "setup": {
+    "windows": [
+      "cmd",
+      "/c",
+      "Setup.cmd",
+      "--yes",
+      "--game",
+      "{game}"
+    ]
+  },
+  "play": "Play *.cmd"
+}

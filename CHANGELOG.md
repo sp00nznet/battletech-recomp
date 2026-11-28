@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `Setup.cmd` and `tools/setup.py`: checks the prerequisites and asks before
+  installing any, finds the game in the Steam library, copies it to
+  `game\steam\`, gets and builds netrecomp's `battletech` branch, runs
+  `tools/rebuild.sh` and writes `Play BATTLETECH.cmd`.
+- `launcher/launcher.json` and a hand-run installer workflow for
+  recomp-launcher (a private repo: `workflow_dispatch` only, REPO_RULES
+  section 8).
 - BATTLETECH (Steam; Unity 2018.4, x64) on netrecomp's `battletech` branch:
   `tools/rebuild.sh` compiles the mod, lifts the game, builds
   `mono-2.0-bdwgc.dll` and installs it into `game/steam/`; 721,051 of 721,140
@@ -25,6 +32,9 @@ All notable changes to this project are documented here. The format follows
   netrecomp fixes.
 
 ### Changed
+- `tools/rebuild.sh` and `tools/run.sh` find the checkout from their own path,
+  and netrecomp at `../netrecomp-bt` or `NETRECOMP`; they named folders on one
+  machine.
 - Each test run gets its own hidden desktop, runs with `-force-d3d11` and
   starts from a fresh profile (`NR_KEEP_DATA=1` keeps it).
 - README in the house order; CHANGELOG and ROADMAP added.

@@ -27,21 +27,49 @@ game is in this repository or downloaded for you; everything is built on your
 machine from your copy, and everything derived from it goes into the
 gitignored `game/` and `work/`.
 
-**Test runs never touch your profile.** Run the game only through
+**Test runs never touch your profile.** Run tests only through
 `tools/run.sh`: a hidden desktop, muted, offline, without Steam, and a fresh,
 isolated profile each run. Your cloud-synced profile and the PlayerPrefs
 registry key are left alone.
 
+### The installer
+
+Not offered yet. The installer (recomp-launcher) downloads this repository
+from GitHub as it builds, so it needs the repository to be public;
+`launcher/launcher.json` and the **installer** workflow (run by hand) are
+ready for then. Until then, use the setup script.
+
+### The setup script
+
+1. Download this repository somewhere with about 45 GB free: your copy (about
+   35 GB) is copied into `game\steam\` first.
+2. Double-click **`Setup.cmd`**.
+3. Run **`Play BATTLETECH.cmd`** with the Steam client running. Test runs go
+   through `tools/run.sh` instead (below).
+
+It checks for Python, the .NET 8 SDK, the Visual Studio 2022 C++ build tools,
+LLVM and Git for Windows (its bash runs the build scripts), and asks before
+installing any of them. It then finds the game in your Steam library
+(`--game <folder>` names it; `--yes` installs what is missing without asking),
+copies it to `game\steam\`, clones netrecomp's `battletech` branch into
+`tools\netrecomp` unless `..\netrecomp-bt` or `NETRECOMP` has it, and runs
+`tools/rebuild.sh`. A rerun skips finished steps (`--force` lifts and builds
+again); a failure stops with one sentence on what to do, and the details are in
+`setup.log`.
+
 ### Step by step
 
-The tools are shell scripts (Git Bash on Windows). They expect this checkout at
-`G:/recomp/pc/battletech-recomp`, and netrecomp's `battletech` branch, built,
-at `G:/recomp/pc/netrecomp-bt` unless `NETRECOMP` points elsewhere.
+The tools are shell scripts (Git Bash on Windows). They find this checkout
+from their own path, and netrecomp's `battletech` branch, built, at
+`..\netrecomp-bt` unless `NETRECOMP` points elsewhere.
 
 1. Copy your Steam install to `game/steam/`; the tools work on that copy only.
-2. `tools/rebuild.sh` compiles the mod, lifts the game, builds
+2. Get and build netrecomp:
+   `git clone -b battletech https://github.com/sp00nznet/netrecomp ../netrecomp-bt`, then
+   `dotnet build -c Release ../netrecomp-bt/tools/netrecomp`.
+3. `tools/rebuild.sh` compiles the mod, lifts the game, builds
    `mono-2.0-bdwgc.dll` and installs it into `game/steam/`.
-3. `tools/run.sh NAME SECS [SHOT,SECS...]` runs it. Logs and in-engine
+4. `tools/run.sh NAME SECS [SHOT,SECS...]` runs it. Logs and in-engine
    screenshots land in `work/NAME.*` and `work/NAME/`. `BT_AUTO=skirmish`
    turns on the test autopilot, which plays the player lance in a skirmish.
 
