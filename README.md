@@ -3,39 +3,64 @@
 Static recompilation of **BATTLETECH** (Harebrained Schemes, 2018; Unity
 2018.4, x64 Mono). All of its managed code is compiled ahead of time to C and
 built as a drop-in `mono-2.0-bdwgc.dll`, which Unity's player loads in place of
-mono's JIT. It builds on [netrecomp](https://github.com/sp00nznet/netrecomp),
-branch `battletech`, not pcrecomp: it runs the game's own code, recompiled.
+mono's JIT: the game's own code, recompiled, with nothing JIT-compiled at run
+time.
+
+Built on [netrecomp](https://github.com/sp00nznet/netrecomp), branch
+`battletech`, the .NET sibling of the [pcrecomp](https://github.com/sp00nznet/pcrecomp)
+toolchain, and following the house style the two share. pcrecomp's x86 lifter
+isn't used: a Unity game's own code is IL, and the IL is what gets compiled.
+The other Unity games on netrecomp are
+[Despotism 3k](https://github.com/sp00nznet/despotism3k-recomp),
+[Wasteland 2](https://github.com/sp00nznet/wasteland2-recomp),
+[Shadowrun Returns](https://github.com/sp00nznet/shadowrun-returns-recomp),
+[Dragonfall](https://github.com/sp00nznet/shadowrun-dragonfall-recomp),
+[Hong Kong](https://github.com/sp00nznet/shadowrun-hongkong-recomp) and
+[Chronicles](https://github.com/sp00nznet/shadowrun-chronicles-recomp).
 
 ![Round 1, player's turn](docs/img/combat-round1.png)
-
-## What it adds
-
-- **A recompiled `mono-2.0-bdwgc.dll`**: the game's managed code runs as native code, with no JIT.
-- **A test autopilot** (`BT_AUTO=skirmish`) that plays the player lance in skirmish ([docs/building.md](docs/building.md)).
-- **Safe test runs**: `tools/run.sh` uses a fresh, isolated profile each run and never touches your real one.
 
 ## Getting Started
 
 You need **your own copy**: the Steam build of *BATTLETECH*. Nothing from the
-game is in this repository; everything derived from it goes into the
+game is in this repository or downloaded for you; everything is built on your
+machine from your copy, and everything derived from it goes into the
 gitignored `game/` and `work/`.
 
-1. Build with `tools/rebuild.sh` (lift and compile).
-2. Run with `tools/run.sh` only: hidden desktop, muted, offline, isolated profile.
+**Test runs never touch your profile.** Run the game only through
+`tools/run.sh`: a hidden desktop, muted, offline, without Steam, and a fresh,
+isolated profile each run. Your cloud-synced profile and the PlayerPrefs
+registry key are left alone.
+
+### Step by step
+
+The tools are shell scripts (Git Bash on Windows). They expect this checkout at
+`G:/recomp/pc/battletech-recomp`, and netrecomp's `battletech` branch, built,
+at `G:/recomp/pc/netrecomp-bt` unless `NETRECOMP` points elsewhere.
+
+1. Copy your Steam install to `game/steam/`; the tools work on that copy only.
+2. `tools/rebuild.sh` compiles the mod, lifts the game, builds
+   `mono-2.0-bdwgc.dll` and installs it into `game/steam/`.
+3. `tools/run.sh NAME SECS [SHOT,SECS...]` runs it. Logs and in-engine
+   screenshots land in `work/NAME.*` and `work/NAME/`. `BT_AUTO=skirmish`
+   turns on the test autopilot, which plays the player lance in a skirmish.
 
 The tools, the autopilot and the netrecomp fixes are in
 **[docs/building.md](docs/building.md)**.
 
 ## Status
 
-**Work in progress, plays skirmish combat.** It boots, loads settings, the main
-menu, skirmish setup and the map, and plays combat under the autopilot: the
-enemy AI moves and acts, and rounds advance.
+**No release yet, pre-alpha.** It boots, loads settings, the main menu,
+skirmish setup and the map, and plays skirmish combat under the test autopilot:
+the enemy AI moves and acts, and rounds advance.
 
 | | Steam |
 |---|---|
 | Methods lifted to C | 721,051 of 721,140 (15,780 icalls, 2,495 of 2,548 P/Invokes) |
 | How far it plays | skirmish combat, 38 rounds in a 20-minute run |
+| Input | the autopilot presses the game's own named menu buttons: Unity 2018 reads mouse buttons through raw input, which scripted input can't drive |
+
+[ROADMAP.md](ROADMAP.md) is what comes next.
 
 ## Screenshots
 
@@ -49,16 +74,7 @@ In-game captures (`NR_SHOT`).
 ## Documentation
 
 - [docs/building.md](docs/building.md): tools, the autopilot, profile safety, the netrecomp fixes
-
-## Related
-
-Other Unity games on netrecomp:
-[Despotism 3k](https://github.com/sp00nznet/despotism3k-recomp),
-[Wasteland 2](https://github.com/sp00nznet/wasteland2-recomp),
-[Shadowrun Returns](https://github.com/sp00nznet/shadowrun-returns-recomp),
-[Dragonfall](https://github.com/sp00nznet/shadowrun-dragonfall-recomp),
-[Hong Kong](https://github.com/sp00nznet/shadowrun-hongkong-recomp),
-[Chronicles](https://github.com/sp00nznet/shadowrun-chronicles-recomp).
+- [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md)
 
 ## License
 
