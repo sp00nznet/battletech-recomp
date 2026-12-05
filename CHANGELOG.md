@@ -42,6 +42,8 @@ All notable changes to this project are documented here. The format follows
 - README in the house order; CHANGELOG and ROADMAP added.
 
 ### Fixed
+- `tools/hiddenrun.py` needs Pillow only for its own window captures
+  (`--shot`), so `tools/run.sh` runs on a machine without it.
 - Settings load: past the ``List`1 cannot be converted to List`1`` error to the
   combat loading screen, with netrecomp f48c7e9 (generic instance identity
   through `MakeGenericMethod`, large struct returns).

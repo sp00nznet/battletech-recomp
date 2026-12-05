@@ -7,7 +7,6 @@ visible top-level window of the process, read from its window DC, pasted at its 
 program go to <out>.log. The process tree is killed at --secs.
 """
 import argparse, os, ctypes, ctypes.wintypes as W, subprocess, time
-from PIL import Image
 
 u32, k32, g32 = ctypes.windll.user32, ctypes.windll.kernel32, ctypes.windll.gdi32
 u32.CreateDesktopW.restype = W.HANDLE
@@ -39,6 +38,7 @@ def grab(h):
     bi = (ctypes.c_uint32 * 10)(40, w, (-hh) & 0xFFFFFFFF, 1 | (32 << 16), 0, 0, 0, 0, 0, 0)
     g32.GetDIBits(mdc, bmp, 0, hh, buf, bi, 0)
     g32.DeleteObject(bmp); g32.DeleteDC(mdc); u32.ReleaseDC(h, sdc)
+    from PIL import Image   # only GDI captures (--shot) need Pillow; run.sh uses in-engine shots
     return Image.frombuffer('RGBA', (w, hh), buf, 'raw', 'BGRA', 0, 1).convert('RGB'), r
 
 
@@ -143,6 +143,7 @@ def shots(a, p, desk, t0):
             print(f'{t}s: no window'); continue
         x0 = min(r.left for _, r in shots); y0 = min(r.top for _, r in shots)
         W_ = max(r.right for _, r in shots) - x0; H_ = max(r.bottom for _, r in shots) - y0
+        from PIL import Image
         canvas = Image.new('RGB', (W_, H_))
         for img, r in reversed(shots):   # EnumWindows is top-first; paint bottom-up
             canvas.paste(img, (r.left - x0, r.top - y0))
