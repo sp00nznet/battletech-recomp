@@ -32,12 +32,18 @@ gitignored `game/` and `work/`.
 isolated profile each run. Your cloud-synced profile and the PlayerPrefs
 registry key are left alone.
 
-### The installer
+### The installer (easiest)
 
-Not offered yet. The installer (recomp-launcher) downloads this repository
-from GitHub as it builds, so it needs the repository to be public;
-`launcher/launcher.json` and the **installer** workflow (run by hand) are
-ready for then. Until then, use the setup script.
+1. Download `BattleTech-Recomp-Installer-windows-x64.exe` from the
+   **[latest release](https://github.com/sp00nznet/battletech-recomp/releases)**.
+2. Open it. It finds BATTLETECH in your Steam library, or you point it at the
+   folder.
+3. Press **Build my recomp**, and when it's done, **Play** (with the Steam
+   client running).
+
+It runs the setup script below for you: the same tools, the same copy into
+`game\steam\` (about 45 GB free needed), and the first build takes an hour or
+more. Windows only.
 
 ### The setup script
 
@@ -78,7 +84,7 @@ The tools, the autopilot and the netrecomp fixes are in
 
 ## Status
 
-**No release yet, pre-alpha.** It boots, loads settings, the main menu,
+**v0.1.0, pre-alpha.** It boots, loads settings, the main menu,
 skirmish setup and the map, and plays skirmish combat under the test autopilot:
 the enemy AI moves and acts, and rounds advance.
 
