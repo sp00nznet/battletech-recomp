@@ -14,9 +14,8 @@ The other Unity games on netrecomp are
 [Despotism 3k](https://github.com/sp00nznet/despotism3k-recomp),
 [Wasteland 2](https://github.com/sp00nznet/wasteland2-recomp),
 [Shadowrun Returns](https://github.com/sp00nznet/shadowrun-returns-recomp),
-[Dragonfall](https://github.com/sp00nznet/shadowrun-dragonfall-recomp),
-[Hong Kong](https://github.com/sp00nznet/shadowrun-hongkong-recomp) and
-[Chronicles](https://github.com/sp00nznet/shadowrun-chronicles-recomp).
+[Dragonfall](https://github.com/sp00nznet/shadowrun-dragonfall-recomp) and
+[Hong Kong](https://github.com/sp00nznet/shadowrun-hongkong-recomp).
 
 ![Round 1, player's turn](docs/img/combat-round1.png)
 
